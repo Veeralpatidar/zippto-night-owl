@@ -11,7 +11,9 @@ st.markdown(
 
 @st.cache_data
 def load():
-    return pd.read_parquet("out/orders.parquet").astype({k:float for k in ["gmv","refund","discount","delivery_fee"]})
+    return pd.read_parquet("out/orders.parquet").astype(
+        {k: float for k in ["gmv", "refund", "discount", "delivery_fee"]}
+    )
 
 
 def read(name):
@@ -79,7 +81,7 @@ if page == "Performance":
     )
     metrics = [
         ("Orders", f"{len(data):,}"),
-        ("Gross GMV", f"₹{data.gmv.sum()/1e6:.3f}M"),
+        ("Gross GMV", f"₹{data.gmv.sum():,.2f}"),
         ("AOV", f"₹{data.gmv.mean():,.2f}"),
         ("Margin / order", f"₹{data.cm.mean():,.2f}"),
         ("Repeat buyers", f"{(data.buyer.value_counts()>=2).mean():.2%}"),
@@ -124,10 +126,11 @@ if page == "Performance":
             GMV=("gmv", "sum"),
             AOV=("gmv", "mean"),
             margin_per_order=("cm", "mean"),
-            on_time=("on_time", "mean"),
+            on_time_pct=("on_time", "mean"),
         )
         .reset_index()
     )
+    detail["on_time_pct"] *= 100
     table(detail)
     st.download_button("Export hourly detail", detail.to_csv(index=False), "detail.csv")
 elif page == "Unit economics":
@@ -157,6 +160,10 @@ elif page == "Unit economics":
                 textposition="auto",
             )
         )
+    )
+    st.metric("Contribution per selected order", f"₹{data.cm.mean():,.2f}")
+    st.caption(
+        "Night contribution is negative in all four cities over the full eight weeks. The table below reflects your filters."
     )
     st.subheader("INR per order")
     table(
@@ -190,11 +197,26 @@ elif page == "Experiment":
     )
     st.subheader("Randomisation")
     table(read("balance"))
+    st.write(
+        "Of 21,098 assigned free delivery, 4,542 placed 15,754 night orders. Of 20,902 controls, 4,426 placed 13,589 night orders. Every night fee matched assignment. The other 33,032 users remain in the denominators."
+    )
+    st.caption(
+        "CM means contribution margin. Variable CM excludes fixed store charges. Frequency is the primary outcome. Other tests are exploratory, with no multiple-testing correction."
+    )
     st.caption(
         "50/50 split χ² p = 0.339 · City mix χ² p = 0.492 · All 42,000 users included. The first two rows below check baseline balance."
     )
     st.subheader("Free minus control")
-    table(read("effects"))
+    st.caption(
+        "Night orders per assigned user · relative lift with a 95% log-ratio interval"
+    )
+    table(read("lift"))
+
+    def inference(df):
+        df["p"] = df["p"].map(lambda x: "<0.001" if x < 0.001 else f"{x:.4f}")
+        table(df)
+
+    inference(read("effects"))
     st.caption(
         "Low and High give 95% intervals. Conversion differences are percentage points. INR for money. Two-sided user-level normal tests with ratio linearisation for per-order metrics. Allocated CM holds observed costs fixed."
     )
@@ -208,7 +230,7 @@ elif page == "Experiment":
             labels={"value": "Night orders / assigned user", "Metric": "Launch week"},
         )
     )
-    table(w)
+    inference(w)
     st.write(
         "The weekly difference fell by 0.0119 orders/user between halves. The final row uses repeated observations of the same users."
     )
@@ -249,6 +271,9 @@ elif page == "Quality & SQL":
     st.write(
         "102,224 UTC rows were converted to IST. This changes 17,710 raw day/night labels. Store IDs resolve 102,359 raw city spellings."
     )
+    st.write(
+        "917 raw test events use C_TEST_QA, absent from customers and assignments. Of those, 171 have discounts above GMV. Deduplication leaves 900 tests, all removed. No unmatched real users or unlinked refunds. Time conversion changes 201 raw launch labels."
+    )
     table(read("cities"))
     st.subheader("Answer table")
     st.download_button(
@@ -262,7 +287,7 @@ elif page == "Quality & SQL":
         st.code(Path("clean.sql").read_text(), language="sql")
     st.subheader("AI review")
     st.write(
-        "AI helped write SQL and tests. Its first week formula grouped a partial week at launch. Checking daily counts caught the issue. The final version counts seven-day blocks from Monday. Independent Pandas checks matched all 12 answers."
+        "AI helped write SQL and tests. Its first week formula counted 33,540 daytime deliveries in launch week instead of 18,008. Checking daily counts caught the issue. The final version counts seven-day blocks from Monday. Independent Pandas checks matched all 12 answers."
     )
 else:
     st.caption(
@@ -274,7 +299,7 @@ else:
     prompt = st.chat_input("Ask a question about the selection")
     if prompt:
         st.session_state["question"] = prompt
-    q = st.session_state.get("question", "Night margin by city")
+    q = st.session_state.get("question", "Margin by city")
     st.chat_message("user").write(q)
     with st.chat_message("assistant"):
         try:

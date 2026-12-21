@@ -24,7 +24,7 @@ def query(sql):
 
 
 def save(frame, name):
-    frame.to_csv(out / (name + ".csv"), index=False, float_format="%.9g")
+    frame.to_csv(out / (name + ".csv"), index=False, float_format="%.16g")
 
 
 answers = []
@@ -94,7 +94,7 @@ save(
 )
 save(
     query(
-        "select city,band,count(*) orders, sum(gmv) gmv,sum(refund) refunds,sum(discount) discounts,sum(delivery_fee) fees,sum(revenue) revenue,sum(rider) riders,sum(pack) packaging,sum(fixed) overhead,sum(cm) contribution,avg(cm) per_order from post group by all order by band,city"
+        "select city,band,count(*) orders, sum(gmv) gmv,sum(refund) refunds,sum(discount) discounts,sum(delivery_fee) fees,round(sum(revenue),4) revenue,sum(rider) riders,sum(pack) packaging,round(sum(fixed),2) overhead,round(sum(cm),4) contribution,avg(cm) per_order from post group by all order by band,city"
     ),
     "economics",
 )
@@ -106,10 +106,10 @@ db.execute(
 u = query("""select a.customer_id,experiment_group arm,c.city,
 count(*) filter(wk<=0) pre,count(*) filter(wk>0 and band='Day') daytime,
 coalesce(sum(gmv) filter(wk<=0),0) prior_gmv,
-count(*) filter(band='Night') n,
-coalesce(sum(gmv) filter(band='Night'),0) sales,
-coalesce(sum(cm) filter(band='Night'),0) margin,
-coalesce(sum(revenue-rider-pack) filter(band='Night'),0) variable,
+count(*) filter(wk>0 and band='Night') n,
+coalesce(sum(gmv) filter(wk>0 and band='Night'),0) sales,
+coalesce(sum(cm) filter(wk>0 and band='Night'),0) margin,
+coalesce(sum(revenue-rider-pack) filter(wk>0 and band='Night'),0) variable,
 coalesce(sum(revenue-rider-pack) filter(wk>0),0) total
 from assignments a join 'raw/customers.csv' c using(customer_id)
 left join facts f using(customer_id) group by 1,2,3""")
@@ -167,7 +167,7 @@ print(
     stats.chi2_contingency(balance).pvalue,
 )
 save(
-    u.groupby(u.n.gt(0).map({True: "Night buyer", False: "No night"}))
+    u.groupby(u.n.gt(0).map({True: "Night buyer", False: "No night"}).rename("Cohort"))
     .agg(
         users=("n", "size"),
         before=("pre", "mean"),
@@ -213,4 +213,16 @@ save(
         }
     ),
     "forecast",
+)
+
+# A log ratio keeps the interval positive before mapping back to lift.
+rates = [u.loc[m, "n"] for m in (free, ~free)]
+ratio = rates[0].mean() / rates[1].mean()
+log_se = np.sqrt(sum(x.var(ddof=1) / (len(x) * x.mean() ** 2) for x in rates))
+save(
+    pd.DataFrame(
+        [100 * (ratio * np.exp(np.array([0, -1.96, 1.96]) * log_se) - 1)],
+        columns=["Lift %", "Lower 95%", "Upper 95%"],
+    ),
+    "lift",
 )

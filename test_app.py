@@ -24,3 +24,19 @@ assert abs(ask("night margin by city", d)[1].result.min() + 52.143089) < 0.00001
 assert abs(ask("repeat night", d)[1].result[0] - 85.715879) < 0.00001
 assert ask("day orders in week 1", d)[1].result[0] == 18008
 print("Filters, drill-down and chat passed")
+assert ask("night orders in free_delivery", d)[1].result[0] == 15754
+assert ask("orders in Mumbai and Hyderabad", d)[1].result.sum() == 53326 + 30642
+assert ask("orders by day", d)[1].result.sum() == 173726
+assert ask("night orders in hour 1", d)[1].result[0] == (d.hr == 1).sum()
+for invalid in [
+    "orders in Delhi",
+    "orders and AOV",
+    "night orders in week 9",
+    "orders excluding Mumbai",
+    "night orders per user",
+]:
+    try:
+        ask(invalid, d)
+    except ValueError:
+        continue
+    raise AssertionError(invalid)

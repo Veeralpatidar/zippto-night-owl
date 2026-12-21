@@ -172,7 +172,7 @@ para(
 )
 heading("Refund sensitivity")
 para(
-    "The cost sheet uses gross GMV less discounts. Refunds reduce net GMV and enter the refund rate. If refunds also reduced the goods base by INR 378,998.28 at night, contribution would fall by another INR 2.84 per order to about -24.36."
+    "The cost sheet uses 22% of discounted GMV plus delivery fees. Refunds reduce net GMV and enter the refund rate. If refunds also reduced the goods base by INR 378,998.28 at night, contribution would fall by another INR 2.84 per order to about -24.36."
 )
 end()
 page("DATA    /    AUDIT", "From events to delivered orders")
@@ -196,7 +196,7 @@ para(
     "13 raw city labels become four store cities. 102,359 raw labels change, including 95,190 final deliveries. Customer and rider cities agree with the store. The dashboard lists each spelling and its count."
 )
 para(
-    "There are 917 raw test rows. After deduplication, 870 test deliveries and 30 test cancellations remain. Repeated IDs comprise 3,477 delivery, 102 cancellation and 123 refund copies. Normalised times and financial fields agree."
+    "All 917 raw tests use C_TEST_QA, absent from assignments and customers. In 171 tests the discount exceeds GMV. After deduplication, 870 test deliveries and 30 test cancellations remain. Repeated IDs comprise 3,477 delivery, 102 cancellation and 123 refund copies. Normalised times and financial fields agree."
 )
 para(
     "Keep the -R suffix through deduplication. Match each negative refund to the original delivery and use that delivery time. All 10,005 match, including 66 full refunds. No delivered row lacks delivery minutes. Keep the 259,991 deliveries with blank promo codes and use the recorded discount."
@@ -208,11 +208,11 @@ para(
 end()
 page("EXPERIMENT    /    INFERENCE", "More orders, less contribution")
 para(
-    "21,098 users received free delivery and 20,902 paid INR 25 at night. One assignment per user on launch day. Include zero-order users. The 50/50 split test gives p = 0.339 and city mix p = 0.492. Baseline orders and spend show no clear imbalance."
+    "Of 21,098 assigned free delivery, 4,542 bought at night. Of 20,902 controls, 4,426 bought at INR 25 per delivery. All 42,000 users count. Split p = 0.339 and city mix p = 0.492. Frequency lift was 14.85% (95% log-ratio interval 10.09% to 19.83%)."
 )
 e = pd.read_csv("out/effects.csv")
 table(
-    [["Metric", "Free", "Paid", "Change", "95% interval", "p"]]
+    [["Metric", "Free", "Control", "Change", "95% interval", "p"]]
     + [
         [
             r.Metric,
@@ -227,7 +227,7 @@ table(
     8.8,
 )
 para(
-    "Change is free minus paid. Conversion is any night purchase, with change in percentage points. Money is INR. Frequency uses every assigned user. AOV and CM/order divide arm totals by order counts. AOV can change with the mix of buyers.",
+    "Change is free minus control. Conversion is any night purchase, with change in percentage points. Money is INR. CM is contribution margin. AOV and CM/order divide arm totals by order counts. AOV can change with the mix of buyers.",
     10,
 )
 heading("The early gain faded")

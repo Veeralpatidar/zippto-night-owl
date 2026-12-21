@@ -19,6 +19,7 @@ The app reads the included out/ snapshot, so deployment requires no source downl
 ```bash
 python build.py
 python verify.py
+python audit.py
 python report.py
 python test_app.py
 ```
@@ -49,3 +50,9 @@ Connect the repository at https://share.streamlit.io/ and deploy main / app.py w
 Cleaned 340,249 event rows and independently checked all 12 DuckDB answers with Pandas.  
 Built a Streamlit dashboard with city, time, week and experiment filters, a four-week forecast and a local data chat.  
 Found a loss of INR 21.52 per night order and tested why free delivery raised frequency but reduced contribution.
+
+## Reproducible audit
+
+Run audit.py after build.py. It reads every source event, validates all dimension links, reconstructs the 316,981 delivered orders in Pandas, and compares the 173,726 post-launch rows with the app extract. It checks all 405 filter combinations including the unfiltered total, eight city/band cost bridges, all ten experiment rows and nine weekly contrasts, plus the rolling forecast. It removes sales from one shift in memory and confirms the full fixed cost still applies. The source files remain unchanged.
+
+The free-delivery frequency lift uses the ratio of two user means. Its 95% log-ratio interval is 10.09% to 19.83%. The unit of randomisation is a customer. Conversion means at least one delivered night order. A repeat buyer has at least two purchases within the selected scope. Repeat during the promotion cannot prove lasting retention.
