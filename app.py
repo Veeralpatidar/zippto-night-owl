@@ -74,7 +74,7 @@ else:
 st.sidebar.subheader("Download reports")
 for file, label in [
     ("reports/Quick_Read.pdf", "Quick read · 3 pages"),
-    ("Report.pdf", "Full report & SQL · 10 pages"),
+    ("Report.pdf", "Full report & SQL · 13 pages"),
     ("reports/CFO.pdf", "CFO memo · 1 page"),
 ]:
     if Path(file).exists():
