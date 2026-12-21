@@ -1,6 +1,6 @@
 from pathlib import Path
 import streamlit as st, pandas as pd, plotly.express as px
-from chat import ask
+from dashboard.chat import ask
 
 st.set_page_config(page_title="Zippto | Night Owl", layout="wide")
 st.markdown(
@@ -73,13 +73,13 @@ else:
     st.sidebar.info("Full study population · fixed scope")
 st.sidebar.subheader("Download reports")
 for file, label in [
-    ("Quick_Read.pdf", "Quick read · 3 pages"),
+    ("reports/Quick_Read.pdf", "Quick read · 3 pages"),
     ("Report.pdf", "Full report & SQL · 10 pages"),
-    ("CFO.pdf", "CFO memo · 1 page"),
+    ("reports/CFO.pdf", "CFO memo · 1 page"),
 ]:
     if Path(file).exists():
         st.sidebar.download_button(
-            label, Path(file).read_bytes(), file, mime="application/pdf"
+            label, Path(file).read_bytes(), Path(file).name, mime="application/pdf"
         )
 st.title(page)
 if page == "Performance":
@@ -301,7 +301,7 @@ elif page == "Quality & SQL":
             st.code(row.Answer, language=None)
             st.code(row.SQL, language="sql")
     with st.expander("Cleaning and cost SQL"):
-        st.code(Path("clean.sql").read_text(), language="sql")
+        st.code(Path("data_cleaning/clean.sql").read_text(), language="sql")
     st.subheader("AI review")
     st.write(
         "AI helped write SQL and tests. Its first week formula counted 33,540 daytime deliveries in launch week instead of 18,008. Checking daily counts caught the issue. The final version counts seven-day blocks from Monday. Independent Pandas checks matched all 12 answers."
