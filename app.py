@@ -71,11 +71,28 @@ if page in ["Performance", "Unit economics", "Ask the data"]:
         st.stop()
 else:
     st.sidebar.info("Full study population · fixed scope")
-for file in ["Report.pdf", "CFO.pdf"]:
+st.sidebar.subheader("Download reports")
+for file, label in [
+    ("Quick_Read.pdf", "Quick read · 3 pages"),
+    ("Report.pdf", "Full report & SQL · 10 pages"),
+    ("CFO.pdf", "CFO memo · 1 page"),
+]:
     if Path(file).exists():
-        st.sidebar.download_button(file, Path(file).read_bytes(), file)
+        st.sidebar.download_button(
+            label, Path(file).read_bytes(), file, mime="application/pdf"
+        )
 st.title(page)
 if page == "Performance":
+    with st.expander("Why night orders lost ₹21.52 each", expanded=len(data) == 173726):
+        st.write(
+            "Across all four cities, each night order left ₹48.71 after riders and packaging. Keeping stores open cost ₹70.23 per order. Over eight weeks, the loss reached ₹6.32 lakh."
+        )
+        st.write(
+            "Free delivery raised orders per user by 14.85%, but the gap faded by week eight. Bring back the ₹25 fee and test fewer overnight shifts before expanding."
+        )
+        st.caption(
+            "Full study · 28 September to 22 November 2026. Filters apply to the figures below."
+        )
     st.caption(
         "Delivered orders since launch · Repeat means at least two purchases inside the selection."
     )
