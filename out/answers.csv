@@ -1,33 +1,95 @@
 Question,Answer,SQL
-01 Clean deliveries over 16 weeks," orders
- 316981",select count(*) as orders from facts;
-02 Net GMV by city in INR," position      city           net_gmv
+Q01. How many deliveries remained after cleaning all 16 weeks?," orders
+ 316981","SELECT COUNT(*) AS orders
+FROM facts;"
+Q02. Which cities had the highest sales after refunds?," position      city           net_gmv
         1 Bengaluru 32,123,771.740000
         2    Mumbai 29,164,027.490000
         3  Gurugram 17,017,372.660000
-        4 Hyderabad 16,815,852.520000","select rank() over(order by sum(gmv-refund) desc) as position, city, sum(gmv-refund) as net_gmv from post group by city order by 1;"
-03 Night share (%)," night_pct
- 16.890391",select 100*avg((band='Night')::int) as night_pct from post;
-04 Gross AOV (INR)," band        aov
+        4 Hyderabad 16,815,852.520000","SELECT
+    RANK() OVER (ORDER BY SUM(gmv - refund) DESC) AS position,
+    city,
+    SUM(gmv - refund) AS net_gmv
+FROM post
+GROUP BY city
+ORDER BY position;"
+Q03. What share of deliveries were at night?," night_pct
+ 16.890391","SELECT 100 * AVG((band = 'Night')::INT) AS night_pct
+FROM post;"
+Q04. What was the average basket value?," band        aov
   Day 575.300771
-Night 475.075972","select band,avg(gmv) as aov from post group by band order by band;"
-05 On time (%)," band  on_time_pct
+Night 475.075972","SELECT
+    band,
+    AVG(gmv) AS aov
+FROM post
+GROUP BY band
+ORDER BY band;"
+Q05. What percentage arrived on time?," band  on_time_pct
   Day    66.584016
-Night    80.312170","select band,100*avg(on_time::int) as on_time_pct from post group by band order by band;"
-06 Contribution per order (INR)," band  cm_per_order
+Night    80.312170","SELECT
+    band,
+    100 * AVG(on_time::INT) AS on_time_pct
+FROM post
+GROUP BY band
+ORDER BY band;"
+Q06. How much did each delivery earn or lose?," band  cm_per_order
   Day     97.174278
-Night    -21.521775","select band,(sum(revenue-rider-pack)-if(band='Night',(select sum(cost) from nights),0))/count(*) as cm_per_order from post group by band order by band;"
-07 Lowest night contribution per order (INR),"     city  cm_per_order
-Hyderabad    -52.143089","select city,avg(cm) as cm_per_order from post where band='Night' group by city order by 2 limit 1;"
-08 Night buyers with two or more orders (%)," repeat_pct
-  85.715879","select 100*avg((n>=2)::int) as repeat_pct from (select customer_id,count(*) n from post where band='Night' group by customer_id);"
-09 Refunded share of GMV (%)," band  refund_pct
+Night    -21.521775","SELECT
+    band,
+    (
+        SUM(revenue - rider - pack)
+        - CASE WHEN band = 'Night' THEN (SELECT SUM(cost) FROM nights)
+               ELSE 0 END
+    ) / COUNT(*) AS cm_per_order
+FROM post
+GROUP BY band
+ORDER BY band;"
+Q07. Which city lost the most per night delivery?,"     city  cm_per_order
+Hyderabad    -52.143089","SELECT
+    city,
+    AVG(cm) AS cm_per_order
+FROM post
+WHERE band = 'Night'
+GROUP BY city
+ORDER BY cm_per_order
+LIMIT 1;"
+Q08. How many night buyers ordered at least twice?," repeat_pct
+  85.715879","WITH night_buyers AS (
+    SELECT customer_id, COUNT(*) AS visits
+    FROM post
+    WHERE band = 'Night'
+    GROUP BY customer_id
+)
+SELECT 100 * AVG((visits >= 2)::INT) AS repeat_pct
+FROM night_buyers;"
+Q09. What share of gross sales was refunded?," band  refund_pct
   Day    1.810398
-Night    2.718752","select band,100*sum(refund)/sum(gmv) as refund_pct from post group by band order by band;"
-10 Extra rows across all event IDs," duplicates
-       3702",select count(*)-count(distinct order_id) as duplicates from src;
-11 UTC timestamps before cleaning," utc_rows
-   102224","select count(*) as utc_rows from src where ends_with(created_at,'Z');"
-12 Night orders per assigned user and relative lift (%),"    free  control  lift_pct
-0.746706 0.650129 14.854998","with rates as (select experiment_group,count(p.order_id)/count(distinct a.customer_id) as freq from assignments a left join post p on p.customer_id=a.customer_id and p.band='Night' group by 1)
-select max(freq) filter(experiment_group='free_delivery') as free, max(freq) filter(experiment_group='control') as control,100*(free/control-1) as lift_pct from rates;"
+Night    2.718752","SELECT
+    band,
+    100 * SUM(refund) / SUM(gmv) AS refund_pct
+FROM post
+GROUP BY band
+ORDER BY band;"
+Q10. How many duplicate event rows were removed?," duplicates
+       3702","SELECT COUNT(*) - COUNT(DISTINCT order_id) AS duplicates
+FROM src;"
+Q11. How many raw timestamps used UTC?," utc_rows
+   102224","SELECT COUNT(*) AS utc_rows
+FROM src
+WHERE ends_with(created_at, 'Z');"
+Q12. How did free delivery affect night orders per assigned user?,"    free  control  lift_pct
+0.746706 0.650129 14.854998","WITH rates AS (
+    SELECT
+        a.experiment_group,
+        COUNT(p.order_id) / COUNT(DISTINCT a.customer_id) AS freq
+    FROM assignments AS a
+    LEFT JOIN post AS p
+        ON p.customer_id = a.customer_id
+        AND p.band = 'Night'
+    GROUP BY a.experiment_group
+)
+SELECT
+    MAX(freq) FILTER (WHERE experiment_group = 'free_delivery') AS free,
+    MAX(freq) FILTER (WHERE experiment_group = 'control') AS control,
+    100 * (free / control - 1) AS lift_pct
+FROM rates;"
