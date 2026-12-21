@@ -1,7 +1,7 @@
 -- Q07. Which city lost the most per night delivery?
 -- Answer: Hyderabad −₹52.14
 -- Compare average contribution per order after store costs.
--- Run clean.sql first in the same DuckDB session.
+-- Run data_cleaning/clean.sql first in the same DuckDB session.
 
 SELECT
     city,

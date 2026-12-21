@@ -2,7 +2,7 @@
 -- Answer: Night −₹21.52
 --         Day +₹97.17
 -- Charge every scheduled store-night, including shifts with zero orders.
--- Run clean.sql first in the same DuckDB session.
+-- Run data_cleaning/clean.sql first in the same DuckDB session.
 
 SELECT
     band,

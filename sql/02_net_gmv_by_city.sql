@@ -4,7 +4,7 @@
 --         3. Gurugram ₹17,017,372.66
 --         4. Hyderabad ₹16,815,852.52
 -- Refunds are linked to the original delivery and stored as positive amounts.
--- Run clean.sql first in the same DuckDB session.
+-- Run data_cleaning/clean.sql first in the same DuckDB session.
 
 SELECT
     RANK() OVER (ORDER BY SUM(gmv - refund) DESC) AS position,

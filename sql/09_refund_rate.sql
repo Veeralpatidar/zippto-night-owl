@@ -2,7 +2,7 @@
 -- Answer: Night 2.72%
 --         Day 1.81%
 -- Divide total refunded value by total GMV within each band.
--- Run clean.sql first in the same DuckDB session.
+-- Run data_cleaning/clean.sql first in the same DuckDB session.
 
 SELECT
     band,

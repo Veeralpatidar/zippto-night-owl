@@ -2,7 +2,7 @@
 -- Answer: Night 80.31%
 --         Day 66.58%
 -- A delivery at exactly the promised time counts as on time.
--- Run clean.sql first in the same DuckDB session.
+-- Run data_cleaning/clean.sql first in the same DuckDB session.
 
 SELECT
     band,

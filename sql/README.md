@@ -22,7 +22,7 @@ Open a question to see the answer, calculation and DuckDB query.
 From the repo root, put the dataset files in `raw/`. In the DuckDB CLI, run these lines in the same session.
 
 ```sql
-.read clean.sql
+.read data_cleaning/clean.sql
 .read sql/06_contribution_per_order.sql
 ```
 
@@ -30,4 +30,4 @@ Change the second filename to run another question. The files return full precis
 
 Night runs from midnight up to 4 am IST. Questions 2–9 and 12 use deliveries since 28 September 2026.
 
-[Cleaning SQL](../clean.sql) · [All queries](../answers.sql) · [Results CSV](../out/answers.csv) · [Report](../Report.pdf)
+[Cleaning SQL](../data_cleaning/clean.sql) · [Results CSV](../out/answers.csv) · [Report](../Report.pdf)

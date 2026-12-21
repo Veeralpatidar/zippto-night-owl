@@ -3,7 +3,7 @@
 --         Control 0.650129
 --         Lift +14.85%
 -- Keep every assigned user, including people with zero night orders.
--- Run clean.sql first in the same DuckDB session.
+-- Run data_cleaning/clean.sql first in the same DuckDB session.
 
 WITH rates AS (
     SELECT

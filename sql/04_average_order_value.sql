@@ -2,7 +2,7 @@
 -- Answer: Night ₹475.08
 --         Day ₹575.30
 -- Use gross merchandise value before discounts and refunds.
--- Run clean.sql first in the same DuckDB session.
+-- Run data_cleaning/clean.sql first in the same DuckDB session.
 
 SELECT
     band,
